@@ -63,7 +63,7 @@ text_columns = ["city", "zone", "neighborhood", "facing", "land_use"]   # words
 number_columns = ["street_width_m", "area_m2"]                          # numbers
 
 X = data[text_columns + number_columns]     # inputs: what we know about the land
-y = data["price_per_m2"]                    # output: the price of 1 m2 (SAR)
+y = data["price_per_m2"]                    # output: the price of 1 m2 (MAD)
 
 # --------------------------------------------------
 # 3. Split the data: train (70%) and test (30%)
@@ -78,9 +78,9 @@ print(f"3) Train: {len(X_train)} rows | Test: {len(X_test)} rows")
 # --------------------------------------------------
 # 4. A function that builds a full model
 # --------------------------------------------------
-# A model cannot read words like "Riyadh". So we first change each word column
+# A model cannot read words like "Rabat". So we first change each word column
 # into 0/1 columns (this is called "One-Hot Encoding"):
-#     city = "Riyadh"  ->  city_Riyadh = 1, city_Jeddah = 0, ...
+#     city = "Rabat"  ->  city_Rabat = 1, city_Fès = 0, ...
 # The "Pipeline" puts the two steps together: (1) words -> numbers, (2) the model.
 # handle_unknown="ignore": if the app receives a neighborhood never seen in training,
 # it will not crash (all its 0/1 columns become 0).
@@ -139,8 +139,8 @@ for name, model in models.items():
         "R2 train": r2_score(y_train, model.predict(X_train)),
         "R2 test": r2_score(y_test, y_pred),          # THE main score (like TP1)
         "R2 cross-val": cv_r2,
-        "MAE (SAR/m2)": mean_absolute_error(y_test, y_pred),                  # average error
-        "RMSE (SAR/m2)": np.sqrt(mean_squared_error(y_test, y_pred)),         # error, big mistakes count more
+        "MAE (MAD/m2)": mean_absolute_error(y_test, y_pred),                  # average error
+        "RMSE (MAD/m2)": np.sqrt(mean_squared_error(y_test, y_pred)),         # error, big mistakes count more
     })
 
 table = pd.DataFrame(results).set_index("Model").round(3)
@@ -172,14 +172,14 @@ plt.figure(figsize=(6, 6))
 plt.scatter(y_test, y_best, alpha=0.4, color="blue")
 limit = [0, max(y_test.max(), y_best.max())]
 plt.plot(limit, limit, color="red", label="perfect prediction")
-plt.xlabel("Real price (SAR/m2)"); plt.ylabel("Predicted price (SAR/m2)")
+plt.xlabel("Real price (MAD/m2)"); plt.ylabel("Predicted price (MAD/m2)")
 plt.title(f"{best_name}: real vs predicted (test data)")
 plt.legend(); plt.grid(True); plt.tight_layout()
 plt.savefig(FIG_DIR / "real_vs_predicted.png", dpi=130); plt.close()
 
 # 7c. Which inputs are the most important? (only for the Random Forest)
 forest = models["Random Forest"]
-names = forest.named_steps["prepare"].get_feature_names_out()     # e.g. "words__city_Riyadh"
+names = forest.named_steps["prepare"].get_feature_names_out()     # e.g. "words__city_Rabat"
 importance = forest.named_steps["model"].feature_importances_
 grouped = {}                                                      # sum the 0/1 columns of the same input
 for n, imp in zip(names, importance):
@@ -247,8 +247,8 @@ print(f"8) Saved in {MODELS_DIR}: best_model.joblib, metrics.json, options.json"
 # 9. Test: predict the price of a NEW land (like the new flower in TP2)
 # --------------------------------------------------
 new_land = pd.DataFrame([{
-    "city": "الرياض", "zone": "North Riyadh", "neighborhood": "الملقا",
-    "facing": "North", "land_use": "Residential", "street_width_m": 20, "area_m2": 600}])
+    "city": "Casablanca", "zone": "Casablanca Centre", "neighborhood": "Maârif",
+    "facing": "Nord", "land_use": "Résidentiel", "street_width_m": 20, "area_m2": 600}])
 price_m2 = final_model.predict(new_land)[0]
-print(f"\n9) New land: 600 m2 in Al-Malqa, Riyadh -> {price_m2:,.0f} SAR/m2  "
-      f"= {price_m2 * 600:,.0f} SAR in total")
+print(f"\n9) New land: 600 m2 in Maârif, Casablanca -> {price_m2:,.0f} MAD/m2  "
+      f"= {price_m2 * 600:,.0f} MAD in total")

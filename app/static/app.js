@@ -52,8 +52,8 @@
     });
   }
 
-  function fmtSAR(n) {
-    return fmtNumber(Math.round(n), 0) + ' SAR';
+  function fmtMAD(n) {
+    return fmtNumber(Math.round(n), 0) + ' MAD';
   }
 
   function setError(msg) {
@@ -130,8 +130,8 @@
     els.resultContent.classList.add('show');
 
     els.pricePerM2.textContent = fmtNumber(payload.price_per_m2, 0);
-    els.totalPrice.textContent = fmtSAR(payload.total_price);
-    els.totalNote.textContent = 'Pour ' + fmtNumber(payload.inputs.area_m2, 0) + ' m² à ' + fmtNumber(payload.price_per_m2, 0) + ' SAR/m²';
+    els.totalPrice.textContent = fmtMAD(payload.total_price);
+    els.totalNote.textContent = 'Pour ' + fmtNumber(payload.inputs.area_m2, 0) + ' m² à ' + fmtNumber(payload.price_per_m2, 0) + ' MAD/m²';
 
     const c = confidenceUI(payload.confidence);
     els.confidenceBadge.dataset.level = payload.confidence;
@@ -159,7 +159,7 @@
 
     els.statModel.textContent = best === 'Random Forest' ? 'Forêt aléatoire' : best;
     els.statR2.textContent = bestRow ? Number(bestRow['R2 test']).toFixed(2) : '—';
-    els.statMae.textContent = bestRow ? fmtNumber(bestRow['MAE (SAR/m2)'], 0) : '—';
+    els.statMae.textContent = bestRow ? fmtNumber(bestRow['MAE (MAD/m2)'], 0) : '—';
     els.statN.textContent = fmtNumber(metrics.n_rows, 0);
     els.statRows.textContent = fmtNumber(metrics.n_rows, 0);
 
@@ -174,8 +174,8 @@
         Number(row['R2 train']).toFixed(3),
         Number(row['R2 test']).toFixed(3),
         Number(row['R2 cross-val']).toFixed(3),
-        fmtNumber(row['MAE (SAR/m2)'], 1),
-        fmtNumber(row['RMSE (SAR/m2)'], 1),
+        fmtNumber(row['MAE (MAD/m2)'], 1),
+        fmtNumber(row['RMSE (MAD/m2)'], 1),
       ];
 
       cells.forEach((val, i) => {
@@ -195,18 +195,25 @@
     });
   }
 
+  // Show only the zones of the selected city (zone names start with the city name)
+  els.city.addEventListener('change', () => {
+    const all = (state.options && state.options.zone) || [];
+    const zones = all.filter((z) => z.startsWith(els.city.value));
+    populateSelect(els.zone, zones.length ? zones : all, {});
+  });
+
   function applyOptions(options) {
     state.options = options;
     const cityNames = Object.keys(options.cities);
     populateSelect(els.city, cityNames, { placeholder: 'Sélectionner une ville' });
 
-    populateSelect(els.zone, options.zone || [], { placeholder: null, defaultValue: 'Unknown' });
-    if (options.zone && options.zone.includes('Unknown')) {
-      els.zone.value = 'Unknown';
+    populateSelect(els.zone, options.zone || [], { placeholder: null, defaultValue: 'Non défini' });
+    if (options.zone && options.zone.includes('Non défini')) {
+      els.zone.value = 'Non défini';
     }
 
-    populateSelect(els.landUse, options.land_use || [], { defaultValue: 'Residential' });
-    populateSelect(els.facing, options.facing || [], { defaultValue: 'North' });
+    populateSelect(els.landUse, options.land_use || [], { defaultValue: 'Résidentiel' });
+    populateSelect(els.facing, options.facing || [], { defaultValue: 'Nord' });
 
     if (options.street_width_m) {
       els.streetWidth.min = options.street_width_m.min;
@@ -249,9 +256,9 @@
     const payload = {
       city: els.city.value.trim(),
       neighborhood: els.neighborhood.value.trim(),
-      zone: els.zone.value.trim() || 'Unknown',
-      facing: els.facing.value.trim() || 'North',
-      land_use: els.landUse.value.trim() || 'Residential',
+      zone: els.zone.value.trim() || 'Non défini',
+      facing: els.facing.value.trim() || 'Nord',
+      land_use: els.landUse.value.trim() || 'Résidentiel',
       street_width_m: els.streetWidth.value,
       area_m2: els.area.value,
     };
@@ -292,9 +299,9 @@
     els.confidenceBadge.textContent = 'En attente';
     els.confidenceMeter.style.width = '0%';
     if (state.options) {
-      els.zone.value = state.options.zone.includes('Unknown') ? 'Unknown' : (state.options.zone[0] || '');
-      els.landUse.value = state.options.land_use.includes('Residential') ? 'Residential' : (state.options.land_use[0] || '');
-      els.facing.value = state.options.facing.includes('North') ? 'North' : (state.options.facing[0] || '');
+      els.zone.value = state.options.zone.includes('Non défini') ? 'Non défini' : (state.options.zone[0] || '');
+      els.landUse.value = state.options.land_use.includes('Résidentiel') ? 'Résidentiel' : (state.options.land_use[0] || '');
+      els.facing.value = state.options.facing.includes('Nord') ? 'Nord' : (state.options.facing[0] || '');
       els.streetWidth.value = state.options.street_width_m ? state.options.street_width_m.median : 20;
       els.area.value = 600;
     } else {

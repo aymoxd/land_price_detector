@@ -2,10 +2,10 @@
 clean_data.py  -  STEP 1: clean the raw land dataset
 
 What this script does:
-  1. Reads the raw CSV file               (data/raw/aqardata_2.csv)
+  1. Reads the raw CSV file               (data/raw/morocco_land_prices_fr.csv)
   2. Renames the columns to clear English names
   3. Removes duplicate rows
-  4. Cleans the neighborhood names and translates small categories to English
+  4. Removes extra spaces in the text columns
   5. Fills the missing values
   6. Removes impossible values (outliers)
   7. Saves the clean file                 (data/clean/land_clean.csv)
@@ -22,12 +22,12 @@ import pandas as pd
 # BASE = the main project folder (the parent of the "scripts" folder).
 # Using BASE means the script works from any place you run it.
 BASE = Path(__file__).resolve().parent.parent
-RAW_FILE = BASE / "data" / "raw" / "aqardata_2.csv"
+RAW_FILE = BASE / "data" / "raw" / "morocco_land_prices_fr.csv"
 CLEAN_FILE = BASE / "data" / "clean" / "land_clean.csv"
 
 # Limits used to remove impossible values (see step 6)
 MIN_AREA, MAX_AREA = 100, 20_000        # land area in square meters
-MIN_PRICE, MAX_PRICE = 100, 20_000      # price per square meter in Saudi Riyal (SAR)
+MIN_PRICE, MAX_PRICE = 100, 20_000      # price per square meter in Moroccan Dirham (MAD)
 
 
 # --------------------------------------------------
@@ -49,7 +49,7 @@ data = data.rename(columns={
     "purpose": "land_use",               # residential / commercial
     "streetwidth": "street_width_m",     # width of the street in meters
     "size": "area_m2",                   # land area in square meters
-    "Pricepm": "price_per_m2",           # TARGET: price of one square meter (SAR)
+    "Pricepm": "price_per_m2",           # TARGET: price of one square meter (MAD)
 })
 print("2) Columns renamed:", list(data.columns))
 
@@ -66,53 +66,31 @@ print(f"3) Duplicates removed: {n_before - len(data)}")
 # --------------------------------------------------
 # 4. Clean the text columns
 # --------------------------------------------------
-# 4a. City and neighborhood stay in Arabic (they are proper names).
-#     We remove extra spaces, and the word "حي" (= "neighborhood") at the start of each name.
-data["city"] = data["city"].str.strip()
-data["neighborhood"] = (data["neighborhood"].str.strip()
-                        .str.replace(r"^حي\s+", "", regex=True))
-
-# 4b. These columns have only a few values, so we translate them to English.
-facing_map = {
-    "شمال": "North", "جنوب": "South", "شرق": "East", "غرب": "West",
-    "شمال شرقي": "North-East", "شمال غربي": "North-West",
-    "جنوب شرقي": "South-East", "جنوب غربي": "South-West",
-    "3 شوارع": "3 streets", "4 شوارع": "4 streets",
-}
-land_use_map = {
-    "سكني": "Residential", "تجاري": "Commercial",
-    "سكني أو تجاري": "Residential or Commercial", "غير محدد": "Unknown",
-}
-zone_map = {
-    "شمال الرياض": "North Riyadh", "شرق الرياض": "East Riyadh",
-    "غرب الرياض": "West Riyadh", "جنوب الرياض": "South Riyadh",
-    "وسط الرياض": "Central Riyadh", "شمال جدة": "North Jeddah", "جنوب جدة": "South Jeddah",
-}
-data["facing"] = data["facing"].map(facing_map)
-data["land_use"] = data["land_use"].map(land_use_map)
-data["zone"] = data["zone"].map(zone_map)
-print("4) Text columns cleaned and translated")
+# The values are already in French: we only remove extra spaces.
+for column in ["city", "zone", "neighborhood", "facing", "land_use"]:
+    data[column] = data[column].str.strip()
+print("4) Text columns cleaned")
 
 
 # --------------------------------------------------
 # 5. Fill the missing values
 # --------------------------------------------------
-# Missing land_use / zone: we write "Unknown". We do NOT delete these rows,
-# because they are many (347 and 675) and the rest of the row is good.
+# Missing land_use / zone: we write "Non défini". We do NOT delete these rows,
+# because the rest of the row is good.
 missing = data.isna().sum()
 print("5) Missing values before:", missing[missing > 0].to_dict())
-data["land_use"] = data["land_use"].fillna("Unknown")
-data["zone"] = data["zone"].fillna("Unknown")
-data["facing"] = data["facing"].fillna("Unknown")
+data["land_use"] = data["land_use"].fillna("Non défini")
+data["zone"] = data["zone"].fillna("Non défini")
+data["facing"] = data["facing"].fillna("Non défini")
 
-# Missing street width (only 3 rows): we use the median (the "middle" value).
+# Missing street width (if any): we use the median (the "middle" value).
 data["street_width_m"] = data["street_width_m"].fillna(data["street_width_m"].median())
 
 
 # --------------------------------------------------
 # 6. Remove impossible values (outliers)
 # --------------------------------------------------
-# Example: a land of 10,000,000 m2 or a price of 1 SAR per m2 is almost surely
+# Example: a land of 10,000,000 m2 or a price of 1 MAD per m2 is almost surely
 # a mistake (or a huge farm). These values would confuse the model.
 n_before = len(data)
 data = data[(data["area_m2"] >= MIN_AREA) & (data["area_m2"] <= MAX_AREA)]
@@ -122,7 +100,7 @@ n_before = len(data)
 data = data[(data["price_per_m2"] >= MIN_PRICE) & (data["price_per_m2"] <= MAX_PRICE)]
 n_price = n_before - len(data)
 print(f"6) Outliers removed: {n_area} (area outside {MIN_AREA}-{MAX_AREA} m2) "
-      f"+ {n_price} (price outside {MIN_PRICE}-{MAX_PRICE} SAR/m2)")
+      f"+ {n_price} (price outside {MIN_PRICE}-{MAX_PRICE} MAD/m2)")
 
 # Make sure the types are correct
 data["area_m2"] = data["area_m2"].astype(float)
@@ -134,7 +112,7 @@ data = data.reset_index(drop=True)
 # 7. Save the clean file
 # --------------------------------------------------
 CLEAN_FILE.parent.mkdir(parents=True, exist_ok=True)
-# utf-8-sig: Excel can open the Arabic names correctly
+# utf-8-sig: Excel can open the French accents correctly
 data.to_csv(CLEAN_FILE, index=False, encoding="utf-8-sig")
 
 print("\n================ REPORT ================")

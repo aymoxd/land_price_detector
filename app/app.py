@@ -89,7 +89,7 @@ def predict():
     return jsonify({
         "price_per_m2": round(price_m2, 2),
         "total_price": round(total, 2),
-        "currency": "SAR",
+        "currency": "MAD",
         "confidence": confidence,
         "confidence_note": confidence_note,
         "n_city": n_city,

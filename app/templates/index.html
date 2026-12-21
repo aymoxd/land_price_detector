@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Estimateur de prix foncier | Arabie saoudite</title>
-  <meta name="description" content="Estimez le prix au mètre carré d'un terrain en Arabie saoudite grâce à un modèle de machine learning.">
+  <title>Estimateur de prix foncier | Maroc</title>
+  <meta name="description" content="Estimez le prix au mètre carré d'un terrain au Maroc grâce à un modèle de machine learning.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
         </div>
         <div>
           <p class="brand-name">Ard<span class="brand-accent">Value</span></p>
-          <p class="brand-tag">Estimateur de prix foncier en Arabie saoudite</p>
+          <p class="brand-tag">Estimateur de prix foncier au Maroc</p>
         </div>
       </div>
       <div class="topbar-right">
@@ -39,7 +39,7 @@
       <section class="hero">
         <p class="eyebrow">Estimation par IA</p>
         <h1>Connaissez la vraie<br><em>valeur du terrain.</em></h1>
-        <p class="hero-lead">Saisissez les détails d'une parcelle et obtenez instantanément une estimation du prix au mètre carré, grâce à un modèle Random Forest entraîné sur des annonces du marché saoudien.</p>
+        <p class="hero-lead">Saisissez les détails d'une parcelle et obtenez instantanément une estimation du prix au mètre carré, grâce à un modèle de machine learning entraîné sur des données synthétiques de terrains au Maroc.</p>
       </section>
 
       <section class="workspace">
@@ -80,7 +80,7 @@
                 <span class="label">Zone</span>
                 <div class="select-wrap">
                   <select id="zone" name="zone">
-                    <option value="Unknown">Inconnue</option>
+                    <option value="Non défini">Non défini</option>
                   </select>
                 </div>
               </label>
@@ -89,7 +89,7 @@
                 <span class="label">Affectation du terrain</span>
                 <div class="select-wrap">
                   <select id="land_use" name="land_use">
-                    <option value="Residential">Résidentiel</option>
+                    <option value="Résidentiel">Résidentiel</option>
                   </select>
                 </div>
               </label>
@@ -98,7 +98,7 @@
                 <span class="label">Orientation / façade</span>
                 <div class="select-wrap">
                   <select id="facing" name="facing">
-                    <option value="North">Nord</option>
+                    <option value="Nord">Nord</option>
                   </select>
                 </div>
               </label>
@@ -163,7 +163,7 @@
                 <p class="price-label">Prix estimé au m²</p>
                 <div class="price-main">
                   <span class="price-value" id="pricePerM2">—</span>
-                  <span class="price-currency">SAR / m²</span>
+                  <span class="price-currency">MAD / m²</span>
                 </div>
               </div>
 
@@ -223,7 +223,7 @@
           <div class="stat-card">
             <p class="stat-label">Erreur moy. (MAE)</p>
             <p class="stat-value" id="statMae">—</p>
-            <p class="stat-note">Erreur absolue moyenne, SAR/m²</p>
+            <p class="stat-note">Erreur absolue moyenne, MAD/m²</p>
           </div>
           <div class="stat-card">
             <p class="stat-label">Lignes d'entraînement</p>
@@ -245,8 +245,8 @@
                   <th>R² entraînement</th>
                   <th>R² test</th>
                   <th>R² validation croisée</th>
-                  <th>MAE (SAR/m²)</th>
-                  <th>RMSE (SAR/m²)</th>
+                  <th>MAE (MAD/m²)</th>
+                  <th>RMSE (MAD/m²)</th>
                 </tr>
               </thead>
               <tbody id="metricsBody">
@@ -259,8 +259,8 @@
     </main>
 
     <footer class="footer">
-      <p>ArdValue &middot; Prédiction du prix foncier en Arabie saoudite</p>
-      <p class="footer-muted">Modèle : Random Forest (scikit-learn) &middot; Construit avec Flask</p>
+      <p>ArdValue &middot; Prédiction du prix foncier au Maroc</p>
+      <p class="footer-muted">Modèle : scikit-learn &middot; Construit avec Flask</p>
     </footer>
   </div>
 

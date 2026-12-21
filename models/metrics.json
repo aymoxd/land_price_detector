@@ -1,31 +1,31 @@
 {
-  "best_model": "Random Forest",
-  "tree_depth": 22,
-  "n_rows": 2872,
+  "best_model": "Linear Regression",
+  "tree_depth": 4,
+  "n_rows": 2000,
   "scores": [
     {
       "Model": "Linear Regression",
-      "R2 train": 0.829,
-      "R2 test": 0.645,
-      "R2 cross-val": 0.708,
-      "MAE (SAR/m2)": 512.04,
-      "RMSE (SAR/m2)": 959.372
+      "R2 train": 0.711,
+      "R2 test": 0.656,
+      "R2 cross-val": 0.664,
+      "MAE (MAD/m2)": 1252.855,
+      "RMSE (MAD/m2)": 1596.163
     },
     {
       "Model": "Decision Tree",
-      "R2 train": 0.98,
-      "R2 test": 0.569,
-      "R2 cross-val": 0.665,
-      "MAE (SAR/m2)": 472.639,
-      "RMSE (SAR/m2)": 1056.441
+      "R2 train": 0.634,
+      "R2 test": 0.512,
+      "R2 cross-val": 0.566,
+      "MAE (MAD/m2)": 1456.407,
+      "RMSE (MAD/m2)": 1900.119
     },
     {
       "Model": "Random Forest",
-      "R2 train": 0.964,
-      "R2 test": 0.68,
-      "R2 cross-val": 0.75,
-      "MAE (SAR/m2)": 407.814,
-      "RMSE (SAR/m2)": 910.29
+      "R2 train": 0.952,
+      "R2 test": 0.576,
+      "R2 cross-val": 0.646,
+      "MAE (MAD/m2)": 1349.88,
+      "RMSE (MAD/m2)": 1772.195
     }
   ]
 }
